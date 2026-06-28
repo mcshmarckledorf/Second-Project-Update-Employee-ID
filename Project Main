@@ -1,0 +1,88 @@
+IDENTIFICATION DIVISION.
+PROGRAM-ID. EMPLOYEEID-UPDATE.
+
+AUTHOR.
+JML.
+
+DATE-WRITTEN.
+06/27/26.
+
+DATE-COMPILED.
+
+INSTALLATION.
+
+REMARKS.
+*>The purpose of this program is to update employee identification numbers from pure numerical to adding an identifying letter at the front.
+*>"A" = administration
+*>"$" = financial
+*>"S" = sales
+*>"T" = IT
+*>"F" = fileroom
+*>"R" = reception
+
+
+ENVIRONMENT DIVISION.
+INPUT-OUTPUT SECTION.
+FILE CONTROL.
+   SELECT EMPLOYEE-FILE
+      ASSIGN TO "CUSTOMER.DAT"
+*>Will update later with JCL-appropriate file.
+      ORGANIZATION IS SEQUENTIAL.
+*>If EmployeeID is a record key for an indexed file, then would probably create new record with new key then delete old record.
+
+SELECT EXCEPTION-REPORT
+      ASSIGN TO "EXCEPTION.DAT".
+*>Catchall for if error in employee record.
+
+
+DATA DIVISION.
+FILE SECTION.
+FD EMPLOYEE-FILE.
+   01 EMPLOYEE-RECORD.
+      05 EMPLOYEE-NAME PIC X(30).
+      05 EMPLOYEE-ROLE PIC X(30).
+      05 EMPLOYEEID PIC X(6). 
+
+WORKING-STORAGE SECTION.
+EOF-FLAG PIC X VALUE "N".
+
+
+PROCEDURE DIVISION.
+OPEN I-O EMPLOYEE-FILE.
+
+READ EMPLOYEE-FILE
+   AT END
+      MOVE “Y” TO EOF-FLAG
+END-READ.
+
+PERFORM UNTIL EOF-FLAG = "Y"
+   EVALUATE EMPLOYEE-RECORD
+      EVALUATE TRUE
+          WHEN EMPLOYEE-NAME " "
+              OR EMPLOYEE-ROLE = " "
+              WRITE EXCEPTION REPORT
+
+          WHEN EMPLOYEE-ID(1:1) = 0 OR 1 0R 2 0R 3 0R 3 0R 4 OR 5 0R 6 0R 7 0R 8 0R 9
+              MOVE EMPLOYEE-ID(1:5) TO EMPLOYEE-ID(2:6)
+              EVALUATE EMPLOYEE-ROLE
+                  WHEN EMPLOYEE-ROLE = "
+
+          WHEN OTHER 
+               CONTINUE
+       
+          
+
+  END-EVALUATE
+    
+  READ CUSTOMER-FILE
+     AT END
+        MOVE “Y” TO EOF-FLAG
+  END-READ
+
+END-PERFORM.
+
+CLOSE CUSTOMER-FILE.
+CLOSE HIGHBAL-REPORT.
+CLOSE EXCEPTION-REPORT.
+
+STOP RUN.
